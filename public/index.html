@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>경기대 전자출결 · 좌석체크 Web</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge">KGU</span>
+        <div>
+          <h1>경기대 전자출결 · 좌석체크</h1>
+          <p class="subtitle">KISA SEED-128 암호화 프록시 웹 클라이언트</p>
+        </div>
+      </div>
+      <div id="userControls" class="user-controls hidden">
+        <span id="userIdBadge" class="user-badge"></span>
+        <button id="logoutBtn" class="btn btn-ghost">로그아웃</button>
+      </div>
+    </header>
+
+    <!-- 로그인 뷰 -->
+    <main id="loginView" class="card login-card">
+      <h2>로그인</h2>
+      <p class="hint">학교 포털(<code>attend.kyonggi.ac.kr</code>) 계정으로 로그인합니다.</p>
+      <form id="loginForm" class="form-stack">
+        <label class="field">
+          <span>학번 / 아이디</span>
+          <input id="userIdInput" type="text" placeholder="예: 202312345" required autocomplete="username" />
+        </label>
+        <label class="field">
+          <span>비밀번호</span>
+          <input id="passwordInput" type="password" placeholder="비밀번호 입력" required autocomplete="current-password" />
+        </label>
+        <button id="loginBtn" type="submit" class="btn btn-primary">로그인</button>
+      </form>
+      <div id="loginError" class="alert alert-error hidden"></div>
+    </main>
+
+    <!-- 대시보드 뷰 -->
+    <main id="dashboardView" class="dashboard hidden">
+      <section class="card student-id-section">
+        <div class="section-header">
+          <h2>모바일 학생증</h2>
+          <div class="date-controls">
+            <span id="cardQrTimer" class="qr-timer">QR 실시간 갱신 중</span>
+            <button id="refreshCardBtn" type="button" class="btn btn-secondary btn-sm">인증키 갱신</button>
+          </div>
+        </div>
+        <div class="student-id-card">
+          <div class="student-id-banner">
+            <span class="student-id-univ">KYONGGI UNIVERSITY</span>
+            <span class="student-id-type" id="cardRoleBadge">MOBILE STUDENT ID</span>
+          </div>
+          <div class="student-id-body">
+            <div class="student-id-media">
+              <div class="student-photo-box">
+                <img id="studentPhotoImg" alt="학생 증명사진" class="hidden" />
+                <div id="studentPhotoFallback" class="photo-fallback">KGU</div>
+              </div>
+              <div class="student-qr-box">
+                <div id="studentQrCanvas" class="qr-render" aria-label="모바일 학생증 QR 코드"></div>
+                <div id="studentQrText" class="qr-payload-text">-</div>
+              </div>
+            </div>
+            <div class="student-id-info">
+              <div class="student-info-row">
+                <span class="info-label">성명</span>
+                <span id="cardName" class="info-value">-</span>
+              </div>
+              <div class="student-info-row">
+                <span class="info-label" id="cardDeptLabel">학과</span>
+                <span id="cardDept" class="info-value">-</span>
+              </div>
+              <div class="student-info-row">
+                <span class="info-label" id="cardNumLabel">학번</span>
+                <span id="cardStudentId" class="info-value">-</span>
+              </div>
+              <div class="student-info-row">
+                <span class="info-label">학년</span>
+                <span id="cardGrade" class="info-value">-</span>
+              </div>
+            </div>
+          </div>
+          <div class="student-id-footer">
+            <p id="cardProofText" class="proof-text">위 사람은 경기대학교 학생임을 증명합니다.</p>
+            <p id="cardTodayDate" class="proof-date">-</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-header">
+          <h2>내 시간표 · 수강 과목</h2>
+          <div class="date-controls">
+            <button id="filterTodayBtn" type="button" class="btn btn-primary btn-sm">오늘 요일</button>
+            <button id="filterAllBtn" type="button" class="btn btn-secondary btn-sm">전체 시간표</button>
+          </div>
+        </div>
+        <div id="rollbookList" class="schedule-grid">
+          <p class="empty-state">로그인하면 수강 과목 목록이 표시됩니다.</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-header">
+          <h2>주차별 수업 · 출결 번호 (classtime)</h2>
+          <div class="date-controls">
+            <input id="dclassInput" type="text" placeholder="예: 2026-20-A1000-1246-1-0900" style="min-width: 240px;" />
+            <button id="fetchClassTimeBtn" type="button" class="btn btn-primary">주차 조회</button>
+          </div>
+        </div>
+        <div id="classTimeList" class="schedule-grid">
+          <p class="empty-state">위 시간표 카드에서 "주차/상태 조회"를 누르거나 과목 코드(dclass)를 입력해 조회하세요.</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-header">
+          <h2>오늘의 강의 · 출석 조회</h2>
+          <div class="date-controls">
+            <input id="startDateInput" type="date" />
+            <span>~</span>
+            <input id="endDateInput" type="date" />
+            <button id="fetchScheduleBtn" class="btn btn-primary">조회</button>
+            <button id="fetchKindsBtn" class="btn btn-secondary">출석코드</button>
+          </div>
+        </div>
+        <div id="scheduleList" class="schedule-grid">
+          <p class="empty-state">조회 버튼을 눌러 강의 목록을 불러오세요.</p>
+        </div>
+      </section>
+
+      <section class="grid-2">
+        <div class="card">
+          <h3>강의 · 출석 상태 확인</h3>
+          <p class="hint"><code>classhk</code> 엔드포인트를 호출합니다.</p>
+          <form id="seatCheckForm" class="form-stack">
+            <label class="field">
+              <span>강의/강의실 번호 (drno)</span>
+              <input id="seatDrnoInput" type="text" placeholder="예: 12345" required />
+            </label>
+            <button type="submit" class="btn btn-primary">상태 확인</button>
+          </form>
+          <div id="seatCheckResult" class="result-box hidden"></div>
+        </div>
+
+        <div class="card">
+          <h3>출석 체크 전송</h3>
+          <p class="hint"><code>stuchk</code> 엔드포인트로 출석 인증을 전송합니다.</p>
+          <form id="attendSubmitForm" class="form-stack">
+            <label class="field">
+              <span>주차 정보 번호 (sugang_week_info_num)</span>
+              <input id="weekInfoInput" type="text" placeholder="시간표에서 선택 또는 직접 입력" required />
+            </label>
+            <div class="row-2">
+              <label class="field">
+                <span>인증번호 / 텍스트 (at_si)</span>
+                <input id="atSiInput" type="text" placeholder="예: 1234" />
+              </label>
+              <label class="field">
+                <span>위치 / 좌석 (at_wh)</span>
+                <input id="atWhInput" type="text" placeholder="예: A-12" />
+              </label>
+            </div>
+            <div class="row-2">
+              <label class="field">
+                <span>출석 구분 (sugang_attend_kind)</span>
+                <select id="attendKindSelect">
+                  <option value="2">출석 (2)</option>
+                  <option value="1">지각/기타 (1)</option>
+                  <option value="0">미처리 (0)</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>인증 방식 (method)</span>
+                <select id="attendMethodSelect">
+                  <option value="TEXT">TEXT (인증번호/직접)</option>
+                  <option value="BLE">BLE</option>
+                  <option value="GPS">GPS</option>
+                </select>
+              </label>
+            </div>
+            <button type="submit" class="btn btn-primary">출석 체크</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-header">
+          <h3>서버 응답 로그</h3>
+          <button id="clearLogBtn" class="btn btn-ghost btn-sm">지우기</button>
+        </div>
+        <pre id="apiLog" class="log-viewer">아직 요청 기록이 없습니다.</pre>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

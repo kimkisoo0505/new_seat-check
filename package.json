@@ -1,0 +1,14 @@
+{
+  "name": "kyonggi-attend-web",
+  "version": "1.0.0",
+  "description": "Web client and KISA SEED proxy for Kyonggi University attendance/seat check",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev:worker": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

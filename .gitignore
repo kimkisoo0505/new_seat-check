@@ -1,0 +1,7 @@
+node_modules/
+decompiled_seat/
+seat.apk
+.wrangler/
+.dev.vars
+.DS_Store
+*.log
